@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>智慧零食大挑战</title>
+    <style>
+        /* ============ 基础重置 ============ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Hiragino Sans GB', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #a8e6cf 0%, #dcedc1 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            padding: 10px;
+            position: fixed;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* ============ 游戏容器 ============ */
+        .game-container {
+            width: 100%;
+            max-width: 1200px;
+            height: 90vh;
+            max-height: 800px;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            padding: 15px;
+            position: relative;
+            border: 6px solid #4ecdc4;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ============ 头部 ============ */
+        .header {
+            text-align: center;
+            margin-bottom: 15px;
+            flex-shrink: 0;
+        }
+
+        .header h1 {
+            color: #ff6b6b;
+            font-size: clamp(20px, 5vw, 36px);
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.1);
+            margin-bottom: 6px;
+        }
+
+        .header .subtitle {
+            color: #666;
+            font-size: clamp(12px, 3vw, 18px);
+            font-weight: bold;
+        }
+
+        /* ============ 游戏区域 ============ */
+        .game-area {
+            display: flex;
+            flex: 1;
+            gap: 12px;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .shelf-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .section-title {
+            background: linear-gradient(135deg, #6c757d, #5a6268);
+            color: white;
+            padding: 8px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: bold;
+            font-size: clamp(12px, 2.5vw, 16px);
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+        }
+
+        .shelf {
+            flex: 1;
+            background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 100%);
+            border: 3px solid #dee2e6;
+            border-radius: 15px;
+            padding: 10px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+            gap: 10px;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            align-content: start;
+        }
+
+        /* ============ 购物车区域 ============ */
+        .cart-area {
+            flex: 0 0 280px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .cart {
+            flex: 1;
+            background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+            border-radius: 18px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(68, 160, 141, 0.3);
+            border: 4px solid #45b7af;
+            transition: all 0.3s ease;
+        }
+
+        .cart.drag-over {
+            transform: scale(1.05);
+            box-shadow: 0 12px 30px rgba(68, 160, 141, 0.5);
+        }
+
+        .cart::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 20px;
+            background: linear-gradient(90deg, #45b7af, #3da097);
+            top: 0;
+            border-radius: 14px 14px 0 0;
+        }
+
+        .cart-icon {
+            font-size: clamp(35px, 10vw, 55px);
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            z-index: 2;
+        }
+
+        .selected-items {
+            position: absolute;
+            bottom: 15px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 0 8px;
+        }
+
+        .selected-emoji {
+            font-size: 18px;
+            background: white;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            animation: popIn 0.5s ease;
+        }
+
+        /* ============ 反馈区域 ============ */
+        .feedback {
+            flex: 1;
+            background: linear-gradient(135deg, #ffe66d 0%, #fdcb6e 100%);
+            border-radius: 18px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(253, 203, 110, 0.3);
+            border: 4px solid #fdcb6e;
+        }
+
+        /* ============ 零食项 ============ */
+        .snack-item {
+            width: 100%;
+            aspect-ratio: 1;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border: 3px solid #dee2e6;
+            position: relative;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        .snack-item:active {
+            transform: scale(0.95);
+        }
+
+        .snack-item.dragging {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            z-index: 1000;
+            opacity: 0.9;
+        }
+
+        .snack-item.correct {
+            animation: flyToCart 0.8s ease-in-out forwards;
+        }
+
+        .snack-item.incorrect {
+            animation: shakeReturn 1s ease;
+        }
+
+        .snack-emoji {
+            font-size: clamp(20px, 7vw, 30px);
+            margin-bottom: 4px;
+            pointer-events: none;
+        }
+
+        .snack-name {
+            font-size: clamp(9px, 2.5vw, 12px);
+            font-weight: bold;
+            text-align: center;
+            line-height: 1.2;
+            padding: 0 3px;
+            pointer-events: none;
+        }
+
+        /* ============ 计分板 ============ */
+        .score-board {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: clamp(12px, 3vw, 16px);
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+            border: 3px solid #ff5252;
+            z-index: 100;
+        }
+
+        .timer-board {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: clamp(14px, 3.5vw, 20px);
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+            border: 3px solid #667eea;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .timer-board.warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-color: #f5576c;
+            animation: pulse 0.5s ease-in-out infinite;
+        }
+
+        .timer-board.critical {
+            background: linear-gradient(135deg, #ff0844 0%, #ff6b6b 100%);
+            border-color: #ff0844;
+            animation: shake-timer 0.2s ease-in-out infinite;
+        }
+
+        .time-change {
+            position: fixed;
+            font-size: clamp(20px, 5vw, 28px);
+            font-weight: bold;
+            pointer-events: none;
+            z-index: 9999;
+            animation: floatUp 1s ease-out forwards;
+        }
+
+        .time-change.plus {
+            color: #4ecdc4;
+            text-shadow: 0 2px 4px rgba(78, 205, 196, 0.5);
+        }
+
+        .time-change.minus {
+            color: #ff6b6b;
+            text-shadow: 0 2px 4px rgba(255, 107, 107, 0.5);
+        }
+
+        /* ============ 消息和进度条 ============ */
+        .message {
+            font-size: clamp(14px, 3.5vw, 18px);
+            font-weight: bold;
+            margin-bottom: 12px;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.3;
+            padding: 0 5px;
+        }
+
+        .correct {
+            color: #4ecdc4;
+            animation: bounce 0.6s ease;
+        }
+
+        .wrong {
+            color: #ff6b6b;
+            animation: shake 0.5s ease;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 18px;
+            background: #e0e0e0;
+            border-radius: 9px;
+            overflow: hidden;
+            margin-top: 12px;
+            border: 2px solid #dee2e6;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #4ecdc4, #44a08d);
+            width: 0%;
+            transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* ============ 按钮 ============ */
+        .restart-btn {
+            margin-top: 12px;
+            padding: 8px 20px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            color: white;
+            border: none;
+            border-radius: 18px;
+            cursor: pointer;
+            font-size: clamp(13px, 3vw, 15px);
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .restart-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* ============ 弹窗 ============ */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+            padding: 35px 25px;
+            border-radius: 25px;
+            text-align: center;
+            color: white;
+            max-width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            border: 5px solid white;
+            animation: modalPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .modal h2 {
+            font-size: clamp(24px, 6vw, 38px);
+            margin-bottom: 15px;
+        }
+
+        .modal p {
+            font-size: clamp(14px, 3.5vw, 18px);
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .close-btn {
+            margin-top: 20px;
+            padding: 10px 25px;
+            background: white;
+            color: #4ecdc4;
+            border: none;
+            border-radius: 20px;
+            font-size: clamp(15px, 3.5vw, 17px);
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transition: all 0.2s ease;
+        }
+
+        .close-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* ============ 隐藏游戏样式 ============ */
+        .puzzle-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #a8e6cf 0%, #dcedc1 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+            box-sizing: border-box;
+            overflow-y: auto;
+            z-index: 10000;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .puzzle-grid {
+            width: 100%;
+            aspect-ratio: 1;
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 8px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border: 4px solid #4ecdc4;
+        }
+
+        .puzzle-cell {
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border: 3px solid #dee2e6;
+            position: relative;
+        }
+
+        .puzzle-cell.hint {
+            border: 3px solid #4ecdc4;
+            font-weight: bold;
+        }
+
+        .puzzle-cell.selected {
+            border: 3px solid #ff6b6b;
+            box-shadow: 0 4px 12px rgba(255,107,107,0.4);
+        }
+
+        .puzzle-cell.correct {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+        }
+
+        .puzzle-cell.incorrect {
+            background: linear-gradient(135deg, #ffebee, #ffcdd2);
+            animation: shake 0.5s ease;
+        }
+
+        .puzzle-emoji {
+            font-size: clamp(20px, 5vw, 28px);
+        }
+
+        .puzzle-name {
+            font-size: clamp(8px, 2vw, 10px);
+            text-align: center;
+            margin-top: 2px;
+            line-height: 1.1;
+        }
+
+        .snack-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            overflow-y: auto;
+        }
+
+        .snack-list-item {
+            background: white;
+            padding: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            user-select: none;
+        }
+
+        .snack-list-item:hover {
+            transform: scale(1.05);
+        }
+
+        .snack-list-item:active {
+            transform: scale(0.95);
+        }
+
+        .strawberry-rain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 99999;
+        }
+
+        .strawberry {
+            position: absolute;
+            font-size: 24px;
+            cursor: pointer;
+            pointer-events: auto;
+            animation: fall 3s linear;
+        }
+
+        .strawberry-message {
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            font-size: clamp(18px, 5vw, 28px);
+            font-weight: bold;
+            color: #ff6b6b;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            pointer-events: none;
+            animation: floatUp 2s ease-out forwards;
+            z-index: 100000;
+        }
+
+        /* ============ 动画 ============ */
+        @keyframes bounce {
+            0%, 20%, 53%, 80%, 100% { transform: translateY(0); }
+            40%, 43% { transform: translateY(-8px); }
+            70% { transform: translateY(-4px); }
+            90% { transform: translateY(-2px); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @keyframes shake-timer {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-3px); }
+            75% { transform: translateX(3px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes modalPop {
+            0% { transform: scale(0); }
+            70% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes flyToCart {
+            0% { transform: scale(1) rotate(0deg); opacity: 1; }
+            100% { transform: scale(0.3) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes shakeReturn {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            70% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.5); opacity: 1; }
+            100% { transform: translateY(-60px) scale(1.2); opacity: 0; }
+        }
+
+        @keyframes fall {
+            to { top: 110vh; transform: rotate(360deg); }
+        }
+
+        /* ============ 响应式设计 ============ */
+        @media (max-width: 768px) {
+            .game-area {
+                flex-direction: column;
+            }
+            
+            .shelf {
+                max-height: 180px;
+                grid-template-columns: repeat(auto-fill, minmax(65px, 1fr));
+            }
+            
+            .cart-area {
+                flex: 0 0 auto;
+                min-height: 200px;
+            }
+
+            .puzzle-container {
+                flex-direction: column;
+            }
+
+            .snack-list {
+                flex-direction: row;
+                flex-wrap: wrap;
+                max-height: 150px;
+            }
+
+            .snack-list-item {
+                flex: 1;
+                min-width: calc(50% - 6px);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .game-container {
+                height: 98vh;
+                padding: 8px;
+            }
+            
+            .header h1 {
+                font-size: 18px;
+            }
+            
+            .header .subtitle {
+                font-size: 11px;
+            }
+            
+            .shelf {
+                grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+                gap: 6px;
+                max-height: 150px;
+            }
+            
+            .cart-area {
+                min-height: 180px;
+            }
+            
+            .score-board {
+                font-size: 10px;
+                padding: 5px 10px;
+            }
+            
+            .timer-board {
+                font-size: 11px;
+                padding: 5px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>🛒 智慧零食大挑战 🛒</h1>
+            <div class="subtitle">60秒内找到所有健康零食!</div>
+        </div>
+        <div class="timer-board" id="timer">⏱️ <span id="timeDisplay">60</span>秒</div>
+        <div class="score-board">得分: <span id="score">0</span> | <span id="found">0</span>/<span id="totalHealthy">8</span></div>
+        <div class="game-area">
+            <div class="shelf-section">
+                <div class="section-title">货架 A</div>
+                <div class="shelf" id="shelf-a"></div>
+            </div>
+            <div class="shelf-section">
+                <div class="section-title">货架 B</div>
+                <div class="shelf" id="shelf-b"></div>
+            </div>
+            <div class="shelf-section">
+                <div class="section-title">货架 C</div>
+                <div class="shelf" id="shelf-c"></div>
+            </div>
+            <div class="cart-area">
+                <div class="cart" id="cart">
+                    <div class="cart-icon">🛒</div>
+                    <div class="selected-items" id="selected-items"></div>
+                </div>
+                <div class="feedback">
+                    <div class="message" id="message">拖拽健康零食!开始计时⏱️</div>
+                    <div class="progress-bar">
+                        <div class="progress" id="progress"></div>
+                    </div>
+                    <button class="restart-btn" onclick="restartGame()">重新开始</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal" id="successModal">
+        <div class="modal-content"></div>
+    </div>
+    
+    <script>
+        // ============ 游戏数据 ============
+        const snackDatabase = {
+            healthy: [
+                {name:'新鲜苹果',emoji:'🍎'},{name:'黄甜桃',emoji:'🥝'},{name:'原味坚果',emoji:'🥜'},
+                {name:'水煮蛋',emoji:'🥚'},{name:'纯牛奶',emoji:'🥛'},{name:'胡萝卜条',emoji:'🥕'},
+                {name:'圣女果',emoji:'🍅'},{name:'芹菜条',emoji:'🌿'},{name:'新鲜蓝莓',emoji:'🫐'},
+                {name:'原味酸奶',emoji:'🥄'},{name:'煮玉米',emoji:'🌽'},{name:'新鲜草莓',emoji:'🍓'},
+                {name:'西兰花',emoji:'🥦'},{name:'新鲜橙子',emoji:'🍊'},{name:'西瓜片',emoji:'🍉'},
+                {name:'原味核桃',emoji:'🌰'},{name:'樱桃',emoji:'🍒'},{name:'梨子',emoji:'🍐'},
+                {name:'桃子',emoji:'🍑'},{name:'菠菜',emoji:'🥬'}
+            ],
+            pseudoHealthy: [
+                {name:'果粒酸奶',emoji:'🍶'},{name:'果汁饮料',emoji:'🧃'},{name:'蜂蜜坚果',emoji:'🍯'},
+                {name:'香蕉脆片',emoji:'🍌'},{name:'能量棒',emoji:'🔋'},{name:'果味麦片',emoji:'🥣'},
+                {name:'糖渍果干',emoji:'🍇'},{name:'甜豆奶',emoji:'🥛'},{name:'蔬菜脆片',emoji:'🥗'},
+                {name:'谷物棒',emoji:'🌾'},{name:'低脂饼干',emoji:'🍪'},{name:'运动饮料',emoji:'🧊'},
+                {name:'核桃牛奶',emoji:'🥛'},{name:'全麦面包',emoji:'🍞'},{name:'坚果巧克力',emoji:'🌰'},
+                {name:'果蔬汁',emoji:'🥕'},{name:'冻干水果',emoji:'🍓'},{name:'乳酸菌饮料',emoji:'🥛'}
+            ],
+            unhealthy: [
+                {name:'可乐',emoji:'🥤'},{name:'彩虹糖',emoji:'🍬'},{name:'油炸薯片',emoji:'🍟'},
+                {name:'巧克力棒',emoji:'🍫'},{name:'奶油蛋糕',emoji:'🍰'},{name:'炸鸡块',emoji:'🍗'},
+                {name:'甜甜圈',emoji:'🍩'},{name:'冰淇淋',emoji:'🍦'},{name:'奶茶',emoji:'🧋'},
+                {name:'棉花糖',emoji:'☁️'},{name:'爆米花',emoji:'🍿'},{name:'曲奇饼干',emoji:'🍪'},
+                {name:'汉堡',emoji:'🍔'},{name:'热狗',emoji:'🌭'},{name:'披萨',emoji:'🍕'}
+            ]
+        };
+
+        const nutritionCategories = {
+            '蛋白质': ['水煮蛋','纯牛奶','原味酸奶','原味坚果'],
+            '维生素': ['新鲜苹果','新鲜橙子','新鲜蓝莓','新鲜草莓'],
+            '矿物质': ['芹菜条','西兰花','胡萝卜条','菠菜'],
+            '碳水': ['煮玉米','圣女果','黄甜桃','西瓜片']
+        };
+
+        // ============ 游戏状态变量 ============
+        let score = 0;
+        let totalHealthy = 8;
+        let selectedHealthyItems = [];
+        let isGameCompleted = false;
+        let draggedItem = null;
+        let offsetX = 0;
+        let offsetY = 0;
+        let originalParent = null;
+        let consecutiveMisses = 0;
+        let currentSnacks = [];
+        let touchIdentifier = null;
+        let timeRemaining = 60;
+        let timerInterval = null;
+        let timerStarted = false;
+        let startTime = 0;
+        let endTime = 0;
+        let totalSuccessfulRounds = 0;
+        let hiddenGameUnlocked = false;
+
+        // 隐藏游戏变量
+        let puzzleGrid = [];
+        let puzzleSolution = [];
+        let availableSnacks = [];
+        let selectedCell = null;
+        let eraserMode = false;
+        let hintCellsSet = new Set();
+
+        // ============ 初始化游戏 ============
+        function initializeGame() {
+            console.log('初始化游戏...');
+            generateRandomSnacks();
+            setupDragEvents();
+            document.getElementById('totalHealthy').textContent = totalHealthy;
+            updateTimerDisplay();
+        }
+
+        // ============ 生成随机零食 ============
+        function generateRandomSnacks() {
+            console.log('生成随机零食...');
+            const sh = getRandomItems(snackDatabase.healthy, 8);
+            const sp = getRandomItems(snackDatabase.pseudoHealthy, 8);
+            const su = getRandomItems(snackDatabase.unhealthy, 4);
+            
+            currentSnacks = [
+                ...sh.map(s => ({...s, type: 'healthy'})),
+                ...sp.map(s => ({...s, type: 'pseudoHealthy'})),
+                ...su.map(s => ({...s, type: 'unhealthy'}))
+            ];
+            
+            shuffleArray(currentSnacks);
+            console.log('当前零食总数:', currentSnacks.length);
+            
+            const sa = document.getElementById('shelf-a');
+            const sb = document.getElementById('shelf-b');
+            const sc = document.getElementById('shelf-c');
+            sa.innerHTML = '';
+            sb.innerHTML = '';
+            sc.innerHTML = '';
+            
+            const ips = Math.ceil(currentSnacks.length / 3);
+            currentSnacks.forEach((snack, idx) => {
+                const el = createSnackElement(snack, idx);
+                if (idx < ips) sa.appendChild(el);
+                else if (idx < ips * 2) sb.appendChild(el);
+                else sc.appendChild(el);
+            });
+            
+            console.log('货架A零食数:', sa.children.length);
+            console.log('货架B零食数:', sb.children.length);
+            console.log('货架C零食数:', sc.children.length);
+        }
+
+        // ============ 计时器功能 ============
+        function startTimer() {
+            if (timerStarted) return;
+            timerStarted = true;
+            startTime = Date.now();
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    isGameCompleted = true;
+                    setTimeout(showTimeUpModal, 500);
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById('timeDisplay').textContent = timeRemaining;
+            const timer = document.getElementById('timer');
+            timer.classList.remove('warning', 'critical');
+            if (timeRemaining <= 10) timer.classList.add('critical');
+            else if (timeRemaining <= 20) timer.classList.add('warning');
+        }
+
+        function changeTime(amount) {
+            timeRemaining = Math.max(0, timeRemaining + amount);
+            updateTimerDisplay();
+            showTimeChange(amount);
+        }
+
+        function showTimeChange(amount) {
+            const el = document.createElement('div');
+            el.className = 'time-change ' + (amount > 0 ? 'plus' : 'minus');
+            el.textContent = (amount > 0 ? '+' : '') + amount + '秒';
+            const rect = document.getElementById('timer').getBoundingClientRect();
+            el.style.left = rect.left + rect.width / 2 + 'px';
+            el.style.top = rect.bottom + 10 + 'px';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1000);
+        }
+
+        // ============ 工具函数 ============
+        function getRandomItems(arr, cnt) {
+            return [...arr].sort(() => Math.random() - 0.5).slice(0, cnt);
+        }
+
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+        }
+
+        function createSnackElement(snack, idx) {
+            const d = document.createElement('div');
+            d.className = 'snack-item';
+            d.dataset.type = snack.type;
+            d.dataset.name = snack.name;
+            d.dataset.index = idx;
+            d.innerHTML = `<div class="snack-emoji">${snack.emoji}</div><div class="snack-name">${snack.name}</div>`;
+            return d;
+        }
+
+        // ============ 拖拽事件处理 ============
+        function setupDragEvents() {
+            document.querySelectorAll('.snack-item').forEach(it => {
+                it.addEventListener('touchstart', handleTouchStart, {passive: false});
+                it.addEventListener('mousedown', handleMouseDown);
+            });
+        }
+
+        function handleTouchStart(e) {
+            if (isGameCompleted) return;
+            const item = e.target.closest('.snack-item');
+            if (!item || item.classList.contains('correct') || item.classList.contains('incorrect')) return;
+            e.preventDefault();
+            touchIdentifier = e.touches[0].identifier;
+            startDrag(item, e.touches[0].clientX, e.touches[0].clientY);
+        }
+
+        function handleMouseDown(e) {
+            if (isGameCompleted) return;
+            const item = e.target.closest('.snack-item');
+            if (!item || item.classList.contains('correct') || item.classList.contains('incorrect')) return;
+            e.preventDefault();
+            startDrag(item, e.clientX, e.clientY);
+        }
+
+        function startDrag(item, cx, cy) {
+            if (!timerStarted) startTimer();
+            draggedItem = item;
+            originalParent = item.parentElement;
+            const rect = item.getBoundingClientRect();
+            offsetX = cx - rect.left;
+            offsetY = cy - rect.top;
+            draggedItem.classList.add('dragging');
+            draggedItem.style.cssText = `position:fixed;z-index:1000;width:${rect.width}px;height:${rect.height}px;left:${cx-offsetX}px;top:${cy-offsetY}px;pointer-events:none;`;
+        }
+
+        function handleTouchMove(e) {
+            if (!draggedItem) return;
+            e.preventDefault();
+            const touch = Array.from(e.touches).find(t => t.identifier === touchIdentifier);
+            if (touch) moveDrag(touch.clientX, touch.clientY);
+        }
+
+        function handleMouseMove(e) {
+            if (draggedItem) moveDrag(e.clientX, e.clientY);
+        }
+
+        function moveDrag(cx, cy) {
+            draggedItem.style.left = cx - offsetX + 'px';
+            draggedItem.style.top = cy - offsetY + 'px';
+            const cart = document.getElementById('cart');
+            const cr = cart.getBoundingClientRect();
+            cart.classList.toggle('drag-over', cx >= cr.left && cx <= cr.right && cy >= cr.top && cy <= cr.bottom);
+        }
+
+        function handleTouchEnd(e) {
+            if (!draggedItem) return;
+            e.preventDefault();
+            const touch = Array.from(e.changedTouches).find(t => t.identifier === touchIdentifier);
+            if (touch) {
+                endDrag(touch.clientX, touch.clientY);
+                touchIdentifier = null;
+            }
+        }
+
+        function handleMouseUp(e) {
+            if (draggedItem) endDrag(e.clientX, e.clientY);
+        }
+
+        function endDrag(cx, cy) {
+            const cr = document.getElementById('cart').getBoundingClientRect();
+            if (cx >= cr.left && cx <= cr.right && cy >= cr.top && cy <= cr.bottom) {
+                handleDrop();
+            } else {
+                returnToShelf();
+            }
+            document.getElementById('cart').classList.remove('drag-over');
+        }
+
+        // ============ 放置处理 ============
+        function handleDrop() {
+            if (!draggedItem || isGameCompleted) return;
+            const type = draggedItem.dataset.type;
+            const name = draggedItem.dataset.name;
+            const msg = document.getElementById('message');
+            
+            if (type === 'healthy') {
+                score += 3;
+                consecutiveMisses = 0;
+                draggedItem.classList.add('correct');
+                selectedHealthyItems.push(name);
+                document.getElementById('score').textContent = score;
+                document.getElementById('progress').style.width = (selectedHealthyItems.length / totalHealthy) * 100 + '%';
+                msg.textContent = `好极了🏮 ${name}是健康的! +3分 💚`;
+                msg.className = 'message correct';
+                changeTime(2);
+                updateCartDisplay();
+                
+                setTimeout(() => {
+                    if (draggedItem?.parentElement) draggedItem.remove();
+                }, 800);
+                
+                if (selectedHealthyItems.length === totalHealthy) {
+                    isGameCompleted = true;
+                    endTime = Date.now();
+                    clearInterval(timerInterval);
+                    setTimeout(showSuccessModal, 1000);
+                    createFireworks();
+                }
+                cleanupDrag();
+            } else if (type === 'pseudoHealthy') {
+                consecutiveMisses++;
+                draggedItem.style.border = '4px solid #ffd700';
+                draggedItem.classList.add('incorrect');
+                msg.textContent = `小心😲 ${name}含糖!注意配料表 +0分 💛`;
+                msg.className = 'message wrong';
+                changeTime(-5);
+                checkGameOver();
+                setTimeout(() => {
+                    returnToShelf();
+                    draggedItem.classList.remove('incorrect');
+                    draggedItem.style.border = '3px solid #dee2e6';
+                }, 1200);
+            } else {
+                score = Math.max(0, score - 1);
+                consecutiveMisses++;
+                document.getElementById('score').textContent = score;
+                draggedItem.style.border = '4px solid #ff0000';
+                draggedItem.classList.add('incorrect');
+                msg.textContent = `注意‼️ ${name}不健康! -1分 ❌`;
+                msg.className = 'message wrong';
+                changeTime(-5);
+                checkGameOver();
+                setTimeout(() => {
+                    returnToShelf();
+                    draggedItem.classList.remove('incorrect');
+                    draggedItem.style.border = '3px solid #dee2e6';
+                }, 1200);
+            }
+        }
+
+        function checkGameOver() {
+            if (consecutiveMisses >= 3) {
+                isGameCompleted = true;
+                clearInterval(timerInterval);
+                setTimeout(showGameOverModal, 800);
+            }
+        }
+
+        function returnToShelf() {
+            if (!draggedItem) return;
+            draggedItem.classList.remove('dragging');
+            draggedItem.style.cssText = '';
+            if (originalParent) originalParent.appendChild(draggedItem);
+            cleanupDrag();
+        }
+
+        function cleanupDrag() {
+            draggedItem = null;
+            originalParent = null;
+        }
+
+        // ============ 显示更新 ============
+        function updateCartDisplay() {
+            const sc = document.getElementById('selected-items');
+            sc.innerHTML = '';
+            document.getElementById('found').textContent = selectedHealthyItems.length;
+            selectedHealthyItems.forEach(name => {
+                const em = currentSnacks.find(x => x.name === name)?.emoji || '✅';
+                const el = document.createElement('div');
+                el.className = 'selected-emoji';
+                el.textContent = em;
+                sc.appendChild(el);
+            });
+        }
+
+        function createFireworks() {
+            const fw = ['🎉','🎊','✨','🌟','💫','⭐'];
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const f = document.createElement('div');
+                    f.textContent = fw[Math.floor(Math.random() * fw.length)];
+                    f.style.cssText = `position:fixed;left:${Math.random()*100}vw;top:${Math.random()*100}vh;font-size:22px;pointer-events:none;z-index:9999;animation:floatUp 1.5s ease-out forwards;`;
+                    document.body.appendChild(f);
+                    setTimeout(() => f.remove(), 1500);
+                }, i * 100);
+            }
+        }
+
+        // ============ 弹窗显示 ============
+        function showSuccessModal() {
+            const m = document.getElementById('successModal');
+            const mc = m.querySelector('.modal-content');
+            const timeUsed = Math.floor((endTime - startTime) / 1000);
+            totalSuccessfulRounds++;
+            
+            if (totalSuccessfulRounds >= 2 && !hiddenGameUnlocked) {
+                hiddenGameUnlocked = true;
+                mc.innerHTML = `
+                    <h2>🎉 恭喜你! 🎉</h2>
+                    <p>你成功找到了所有健康零食!</p>
+                    <p style="font-size:clamp(24px,8vw,32px);font-weight:bold;margin:15px 0;">最终得分: ${score} 分</p>
+                    <p style="font-size:clamp(20px,6vw,26px);font-weight:bold;color:#ffe66d;margin:10px 0;">⏱️ 用时: ${timeUsed} 秒</p>
+                    <div style="margin:20px 0;padding:15px;background:rgba(255,255,255,0.2);border-radius:15px;animation:pulse 2s ease-in-out infinite;">
+                        <p style="font-size:clamp(18px,5vw,24px);font-weight:bold;color:#ffe66d;">✨ 隐藏玩法解锁! ✨</p>
+                        <p style="font-size:clamp(14px,3.5vw,16px);margin-top:8px;">营养平衡16宫格挑战</p>
+                    </div>
+                    <button class="close-btn" onclick="startHiddenGame()" style="background:linear-gradient(135deg,#ffe66d,#fdcb6e);color:#333;margin-bottom:10px;">🎮 开始隐藏挑战</button>
+                    <button class="close-btn" onclick="closeModal()">再玩一次</button>
+                `;
+            } else {
+                mc.innerHTML = `
+                    <h2>🎉 恭喜你! 🎉</h2>
+                    <p>你成功找到了所有健康零食!</p>
+                    <p style="font-size:clamp(24px,8vw,32px);font-weight:bold;margin:15px 0;">最终得分: ${score} 分</p>
+                    <p style="font-size:clamp(20px,6vw,26px);font-weight:bold;color:#ffe66d;margin:10px 0;">⏱️ 用时: ${timeUsed} 秒</p>
+                    <p>你的大脑会感谢你!</p>
+                    <p style="font-size:clamp(12px,3vw,14px);margin-top:10px;">真健康=新鲜、原味、无添加糖</p>
+                    ${hiddenGameUnlocked ? '<button class="close-btn" onclick="startHiddenGame()" style="background:linear-gradient(135deg,#ffe66d,#fdcb6e);color:#333;margin-bottom:10px;">🎮 营养平衡挑战</button>' : ''}
+                    <button class="close-btn" onclick="closeModal()">再玩一次</button>
+                `;
+            }
+            m.style.display = 'flex';
+        }
+
+        function showGameOverModal() {
+            const m = document.getElementById('successModal');
+            const mc = m.querySelector('.modal-content');
+            mc.style.background = 'linear-gradient(135deg, #ff6b6b, #ee5a52)';
+            mc.innerHTML = `
+                <h2>😅 游戏结束 😅</h2>
+                <p>连续3次选错了!</p>
+                <p style="font-size:clamp(24px,8vw,32px);font-weight:bold;margin:15px 0;">当前得分: ${score} 分</p>
+                <p>别灰心,再试一次!</p>
+                <p style="font-size:clamp(12px,3vw,14px);margin-top:10px;">提示: 留意"看似健康"的食品</p>
+                <button class="close-btn" onclick="closeModal()">重新开始</button>
+            `;
+            m.style.display = 'flex';
+        }
+
+        function showTimeUpModal() {
+            const m = document.getElementById('successModal');
+            const mc = m.querySelector('.modal-content');
+            mc.style.background = 'linear-gradient(135deg, #f093fb, #f5576c)';
+            mc.innerHTML = `
+                <h2>⏰ 时间到! ⏰</h2>
+                <p>很遗憾,时间用完了!</p>
+                <p style="font-size:clamp(24px,8vw,32px);font-weight:bold;margin:15px 0;">最终得分: ${score} 分</p>
+                <p>已找到 ${selectedHealthyItems.length}/${totalHealthy} 个健康零食</p>
+                <p style="font-size:clamp(12px,3vw,14px);margin-top:10px;">加快速度,下次一定能成功!</p>
+                <button class="close-btn" onclick="closeModal()">再试一次</button>
+            `;
+            m.style.display = 'flex';
+        }
+
+        function closeModal() {
+            const m = document.getElementById('successModal');
+            m.style.display = 'none';
+            m.querySelector('.modal-content').style.background = 'linear-gradient(135deg, #4ecdc4, #44a08d)';
+        }
+
+        // ============ 重新开始 ============
+        function restartGame() {
+            score = 0;
+            selectedHealthyItems = [];
+            isGameCompleted = false;
+            consecutiveMisses = 0;
+            timeRemaining = 60;
+            timerStarted = false;
+            startTime = 0;
+            endTime = 0;
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            document.getElementById('score').textContent = '0';
+            document.getElementById('found').textContent = '0';
+            document.getElementById('progress').style.width = '0%';
+            document.getElementById('message').textContent = '拖拽健康零食!开始计时⏱️';
+            document.getElementById('message').className = 'message';
+            document.getElementById('selected-items').innerHTML = '';
+            updateTimerDisplay();
+            generateRandomSnacks();
+            setupDragEvents();
+            closeModal();
+            cleanupDrag();
+        }
+
+        // ============ 隐藏游戏:营养平衡16宫格 ============
+        function startHiddenGame() {
+            closeModal();
+            document.querySelector('.game-container').style.display = 'none';
+            createPuzzleUI();
+            generatePuzzle();
+        }
+
+        function createPuzzleUI() {
+            const existing = document.getElementById('puzzle-container');
+            if (existing) existing.remove();
+            
+            const container = document.createElement('div');
+            container.id = 'puzzle-container';
+            container.className = 'puzzle-container';
+            const isMobile = window.innerWidth <= 768;
+            
+            container.innerHTML = `
+                <div style="text-align:center;margin-bottom:15px;flex-shrink:0;">
+                    <h1 style="color:#ff6b6b;font-size:clamp(20px,5vw,32px);text-shadow:2px 2px 4px rgba(0,0,0,0.1);margin-bottom:8px;">🧩 营养平衡16宫格 🧩</h1>
+                    <p style="color:#666;font-size:clamp(11px,2.5vw,14px);font-weight:bold;line-height:1.4;">每行、每列、两条对角线各含4类营养素</p>
+                </div>
+                <div style="display:flex;${isMobile?'flex-direction:column;':''}gap:15px;width:100%;max-width:${isMobile?'100%':'900px'};flex:1;min-height:0;">
+                    <div style="flex:1;display:flex;flex-direction:column;min-width:0;">
+                        <div id="puzzle-grid" class="puzzle-grid"></div>
+                        <div style="margin-top:12px;background:white;border-radius:12px;padding:10px;box-shadow:0 5px 15px rgba(0,0,0,0.1);">
+                            <div style="font-size:clamp(11px,2.5vw,13px);font-weight:bold;color:#666;margin-bottom:6px;">营养类别:</div>
+                            <div style="display:grid;grid-template-columns:repeat(${isMobile?'2':'4'},1fr);gap:6px;font-size:clamp(10px,2vw,11px);">
+                                <div style="background:linear-gradient(135deg,#ff9a9e,#fad0c4);padding:6px;border-radius:8px;text-align:center;font-weight:bold;">🥚 蛋白质</div>
+                                <div style="background:linear-gradient(135deg,#a18cd1,#fbc2eb);padding:6px;border-radius:8px;text-align:center;font-weight:bold;">🍎 维生素</div>
+                                <div style="background:linear-gradient(135deg,#ffecd2,#fcb69f);padding:6px;border-radius:8px;text-align:center;font-weight:bold;">🥬 矿物质</div>
+                                <div style="background:linear-gradient(135deg,#a8edea,#fed6e3);padding:6px;border-radius:8px;text-align:center;font-weight:bold;">🌽 碳水</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="flex:0 0 ${isMobile?'auto':'200px'};display:flex;flex-direction:${isMobile?'row':'column'};gap:10px;${isMobile?'flex-wrap:wrap;':''}">
+                        <div style="background:white;border-radius:12px;padding:12px;box-shadow:0 5px 15px rgba(0,0,0,0.1);flex:1;overflow-y:auto;${isMobile?'min-width:calc(100% - 10px);max-height:150px;':''}">
+                            <div style="font-size:clamp(12px,3vw,14px);font-weight:bold;color:#666;margin-bottom:10px;text-align:center;">零食列表</div>
+                            <div id="snack-list" class="snack-list"></div>
+                        </div>
+                        <div style="display:flex;gap:8px;${isMobile?'width:100%;':'flex-direction:column;'}">
+                            <button id="eraser-btn" onclick="toggleEraser()" style="padding:10px;background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;border-radius:12px;font-size:clamp(12px,3vw,14px);font-weight:bold;cursor:pointer;box-shadow:0 4px 12px rgba(102,126,234,0.3);flex:1;transition:all 0.2s ease;">🧹 橡皮擦</button>
+                            <button onclick="exitHiddenGame()" style="padding:10px;background:linear-gradient(135deg,#ff6b6b,#ee5a52);color:white;border:none;border-radius:12px;font-size:clamp(12px,3vw,14px);font-weight:bold;cursor:pointer;box-shadow:0 4px 12px rgba(255,107,107,0.3);flex:1;transition:all 0.2s ease;">返回主游戏</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(container);
+        }
+
+        function generatePuzzle() {
+            const categories = ['蛋白质','维生素','矿物质','碳水'];
+            const solution = [];
+            
+            // 拉丁方阵确保每行每列都有4类
+            const latinSquare = [
+                [0,1,2,3],
+                [2,3,0,1],
+                [3,2,1,0],
+                [1,0,3,2]
+            ];
+            
+            // 转换为具体零食
+            for (let i = 0; i < 4; i++) {
+                solution[i] = [];
+                for (let j = 0; j < 4; j++) {
+                    const catIdx = latinSquare[i][j];
+                    const cat = categories[catIdx];
+                    const snacks = nutritionCategories[cat];
+                    const snackIdx = (i + j) % 4;
+                    solution[i][j] = {
+                        name: snacks[snackIdx],
+                        category: cat,
+                        emoji: getSnackEmoji(snacks[snackIdx])
+                    };
+                }
+            }
+            
+            puzzleSolution = solution;
+            
+            // 创建谜题(移除部分格子作为空白)
+            puzzleGrid = JSON.parse(JSON.stringify(solution));
+            
+            // 随机选择6个提示格
+            const allCells = [];
+            for (let i = 0; i < 4; i++) {
+                for (let j = 0; j < 4; j++) {
+                    allCells.push([i, j]);
+                }
+            }
+            const shuffled = [...allCells].sort(() => Math.random() - 0.5);
+            const hintCells = shuffled.slice(0, 6);
+            
+            // 记录提示格位置
+            hintCellsSet = new Set();
+            hintCells.forEach(([r, c]) => {
+                hintCellsSet.add(`${r}-${c}`);
+            });
+            
+            // 清空非提示格子
+            for (let i = 0; i < 4; i++) {
+                for (let j = 0; j < 4; j++) {
+                    const isHint = hintCellsSet.has(`${i}-${j}`);
+                    if (!isHint) {
+                        puzzleGrid[i][j] = null;
+                    }
+                }
+            }
+            
+            // 创建可用零食列表(排除提示格)
+            availableSnacks = [];
+            const usedSnacks = new Set();
+            hintCells.forEach(([r, c]) => {
+                usedSnacks.add(solution[r][c].name);
+            });
+            
+            for (let i = 0; i < 4; i++) {
+                for (let j = 0; j < 4; j++) {
+                    const snack = solution[i][j];
+                    if (!usedSnacks.has(snack.name)) {
+                        availableSnacks.push(snack);
+                    }
+                }
+            }
+            
+            renderPuzzle();
+            renderSnackList();
+        }
+
+        function getSnackEmoji(name) {
+            const emojiMap = {
+                '水煮蛋':'🥚','纯牛奶':'🥛','原味酸奶':'🥄','原味坚果':'🥜',
+                '新鲜苹果':'🍎','新鲜橙子':'🍊','新鲜蓝莓':'🫐','新鲜草莓':'🍓',
+                '芹菜条':'🌿','西兰花':'🥦','胡萝卜条':'🥕','菠菜':'🥬',
+                '煮玉米':'🌽','圣女果':'🍅','黄甜桃':'🥝','西瓜片':'🍉'
+            };
+            return emojiMap[name] || '🍽️';
+        }
+
+        function getCategoryColor(cat) {
+            const colors = {
+                '蛋白质': 'linear-gradient(135deg,#ff9a9e,#fad0c4)',
+                '维生素': 'linear-gradient(135deg,#a18cd1,#fbc2eb)',
+                '矿物质': 'linear-gradient(135deg,#ffecd2,#fcb69f)',
+                '碳水': 'linear-gradient(135deg,#a8edea,#fed6e3)'
+            };
+            return colors[cat] || '#fff';
+        }
+
+        function renderPuzzle() {
+            const grid = document.getElementById('puzzle-grid');
+            grid.innerHTML = '';
+            
+            for (let i = 0; i < 4; i++) {
+                for (let j = 0; j < 4; j++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'puzzle-cell';
+                    cell.dataset.row = i;
+                    cell.dataset.col = j;
+                    
+                    const snack = puzzleGrid[i][j];
+                    const isHint = hintCellsSet.has(`${i}-${j}`);
+                    
+                    if (snack) {
+                        cell.style.background = getCategoryColor(snack.category);
+                        if (isHint) {
+                            cell.classList.add('hint');
+                        }
+                        cell.innerHTML = `<div class="puzzle-emoji">${snack.emoji}</div><div class="puzzle-name">${snack.name}</div>`;
+                        
+                        if (!isHint) {
+                            cell.addEventListener('click', () => selectCell(i, j));
+                        }
+                    } else {
+                        cell.style.background = 'linear-gradient(135deg,#f8f9fa,#e9ecef)';
+                        cell.style.border = '3px dashed #dee2e6';
+                        cell.innerHTML = '<div style="font-size:clamp(24px,6vw,32px);color:#ccc;">?</div>';
+                        cell.addEventListener('click', () => selectCell(i, j));
+                    }
+                    
+                    grid.appendChild(cell);
+                }
+            }
+        }
+
+        function renderSnackList() {
+            const list = document.getElementById('snack-list');
+            list.innerHTML = '';
+            const isMobile = window.innerWidth <= 768;
+            
+            availableSnacks.forEach((snack, idx) => {
+                const item = document.createElement('div');
+                item.className = 'snack-list-item';
+                item.style.background = getCategoryColor(snack.category);
+                item.innerHTML = `<span style="font-size:${isMobile?'18px':'20px'};">${snack.emoji}</span><span style="font-size:clamp(10px,2.5vw,12px);font-weight:bold;flex:1;">${snack.name}</span>`;
+                
+                item.addEventListener('click', () => {
+                    if (eraserMode) return;
+                    if (selectedCell) {
+                        placeSnack(snack, idx);
+                    }
+                });
+                
+                list.appendChild(item);
+            });
+        }
+
+        function selectCell(row, col) {
+            if (eraserMode) {
+                eraseCell(row, col);
+                return;
+            }
+            
+            selectedCell = {row, col};
+            
+            // 高亮选中格子
+            const cells = document.querySelectorAll('#puzzle-grid>div');
+            cells.forEach((cell, idx) => {
+                const r = Math.floor(idx / 4);
+                const c = idx % 4;
+                const isHint = hintCellsSet.has(`${r}-${c}`);
+                if (r === row && c === col && !puzzleGrid[r][c]) {
+                    cell.classList.add('selected');
+                } else if (!puzzleGrid[r][c]) {
+                    cell.classList.remove('selected');
+                }
+            });
+        }
+
+        function placeSnack(snack, snackIdx) {
+            if (!selectedCell) return;
+            
+            const {row, col} = selectedCell;
+            const correctSnack = puzzleSolution[row][col];
+            
+            if (snack.name === correctSnack.name) {
+                // 正确
+                puzzleGrid[row][col] = snack;
+                availableSnacks.splice(snackIdx, 1);
+                selectedCell = null;
+                renderPuzzle();
+                renderSnackList();
+                
+                // 检查是否完成
+                if (isPuzzleComplete()) {
+                    setTimeout(showPuzzleSuccess, 500);
+                }
+            } else {
+                // 错误
+                showError(row, col);
+            }
+        }
+
+        function eraseCell(row, col) {
+            const snack = puzzleGrid[row][col];
+            if (!snack) return;
+            
+            // 检查是否是提示格(不可擦除)
+            const isHint = hintCellsSet.has(`${row}-${col}`);
+            if (isHint) {
+                return;
+            }
+            
+            // 播放擦除反馈
+            if (navigator.vibrate) {
+                navigator.vibrate(50);
+            }
+            
+            // 擦除动画
+            const cells = document.querySelectorAll('#puzzle-grid>div');
+            const idx = row * 4 + col;
+            const cell = cells[idx];
+            cell.style.animation = 'shake 0.3s ease';
+            
+            setTimeout(() => {
+                availableSnacks.push(snack);
+                availableSnacks.sort((a, b) => a.name.localeCompare(b.name));
+                puzzleGrid[row][col] = null;
+                renderPuzzle();
+                renderSnackList();
+            }, 300);
+        }
+
+        function toggleEraser() {
+            eraserMode = !eraserMode;
+            const btn = document.getElementById('eraser-btn');
+            if (eraserMode) {
+                btn.style.background = 'linear-gradient(135deg,#ff6b6b,#ee5a52)';
+                btn.textContent = '✏️ 选择模式';
+            } else {
+                btn.style.background = 'linear-gradient(135deg,#667eea,#764ba2)';
+                btn.textContent = '🧹 橡皮擦';
+            }
+        }
+
+        function showError(row, col) {
+            const cells = document.querySelectorAll('#puzzle-grid>div');
+            const idx = row * 4 + col;
+            const cell = cells[idx];
+            cell.style.animation = 'shake 0.5s ease';
+            cell.style.border = '3px solid #ff0000';
+            
+            setTimeout(() => {
+                cell.style.animation = '';
+                cell.style.border = '3px dashed #dee2e6';
+            }, 500);
+        }
+
+        function isPuzzleComplete() {
+            for (let i = 0; i < 4; i++) {
+                for (let j = 0; j < 4; j++) {
+                    if (!puzzleGrid[i][j]) return false;
+                }
+            }
+            return true;
+        }
+
+        function showPuzzleSuccess() {
+            createFireworks();
+            startStrawberryRain();
+            
+            setTimeout(() => {
+                const m = document.getElementById('successModal');
+                const mc = m.querySelector('.modal-content');
+                mc.innerHTML = `
+                    <h2>🎊 完美! 🎊</h2>
+                    <p style="font-size:clamp(18px,5vw,22px);font-weight:bold;color:white;margin:15px 0;">你掌握了营养平衡的秘诀!</p>
+                    <p style="font-size:clamp(14px,3.5vw,16px);line-height:1.5;">每天摄入多样化的营养素,<br>让身体充满活力!</p>
+                    <p style="font-size:clamp(12px,3vw,14px);color:#ffe66d;margin-top:15px;font-style:italic;">💡 蛋白质+维生素+矿物质+碳水 = 完美一餐</p>
+                    <button class="close-btn" onclick="exitHiddenGame()">返回主游戏</button>
+                `;
+                m.style.display = 'flex';
+            }, 2000);
+        }
+
+        function startStrawberryRain() {
+            const styles = ['🍓','🫐','🍒','🍇','🥝','🍑','🍋','🥭'];
+            const phrases = ['Inspired by 草莓','For 草莓和她的朋友们!','感谢草莓的灵感!','献给草莓!','🍓 致草莓 🍓'];
+            let collected = 0;
+            
+            const rainContainer = document.createElement('div');
+            rainContainer.id = 'strawberry-rain';
+            rainContainer.className = 'strawberry-rain';
+            document.body.appendChild(rainContainer);
+            
+            const interval = setInterval(() => {
+                if (collected >= 20) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        rainContainer.remove();
+                    }, 3000);
+                    return;
+                }
+                
+                const berry = document.createElement('div');
+                berry.className = 'strawberry';
+                berry.textContent = styles[Math.floor(Math.random() * styles.length)];
+                berry.style.left = Math.random() * 100 + '%';
+                
+                berry.addEventListener('click', () => {
+                    collected++;
+                    berry.style.animation = 'popIn 0.3s ease';
+                    
+                    const phrase = document.createElement('div');
+                    phrase.className = 'strawberry-message';
+                    phrase.textContent = phrases[Math.floor(Math.random() * phrases.length)];
+                    document.body.appendChild(phrase);
+                    
+                    setTimeout(() => {
+                        berry.remove();
+                        phrase.remove();
+                    }, 2000);
+                });
+                
+                rainContainer.appendChild(berry);
+                
+                setTimeout(() => {
+                    if (berry.parentElement) berry.remove();
+                }, 6000);
+            }, 300);
+        }
+
+        function exitHiddenGame() {
+            const container = document.getElementById('puzzle-container');
+            if (container) container.remove();
+            const rain = document.getElementById('strawberry-rain');
+            if (rain) rain.remove();
+            document.querySelector('.game-container').style.display = 'flex';
+            closeModal();
+        }
+
+        // ============ 事件监听器 ============
+        document.addEventListener('touchmove', handleTouchMove, {passive: false});
+        document.addEventListener('touchend', handleTouchEnd, {passive: false});
+        document.addEventListener('mousemove', handleMouseMove);
+        document.addEventListener('mouseup', handleMouseUp);
+        document.addEventListener('DOMContentLoaded', initializeGame);
+    </script>
+</body>
+</html>
